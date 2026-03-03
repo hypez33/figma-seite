@@ -202,3 +202,23 @@ html.light .theme-shell video {
     cursor: none !important;
   }
 }
+
+@media (max-width: 900px), (pointer: coarse) {
+  html.mobile-optimized [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html.mobile-optimized [class*="blur-["] {
+    filter: none !important;
+  }
+
+  html.mobile-optimized [class*="shadow-2xl"],
+  html.mobile-optimized [class*="shadow-lg"] {
+    box-shadow: none !important;
+  }
+
+  html.mobile-optimized * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

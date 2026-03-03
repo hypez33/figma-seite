@@ -1,5 +1,6 @@
 import { motion, useInView, useScroll, useSpring, useTransform } from "motion/react";
 import { ReactNode, useRef } from "react";
+import { useAdaptiveUI } from "../hooks/useAdaptiveUI";
 
 type ParallaxSectionProps = {
   children: ReactNode;
@@ -7,7 +8,7 @@ type ParallaxSectionProps = {
   strength?: number;
 };
 
-export function ParallaxSection({
+function ParallaxMotionSection({
   children,
   className,
   strength = 32,
@@ -39,4 +40,14 @@ export function ParallaxSection({
       {children}
     </motion.div>
   );
+}
+
+export function ParallaxSection(props: ParallaxSectionProps) {
+  const { allowHeavyEffects } = useAdaptiveUI();
+
+  if (!allowHeavyEffects) {
+    return <div className={props.className}>{props.children}</div>;
+  }
+
+  return <ParallaxMotionSection {...props} />;
 }

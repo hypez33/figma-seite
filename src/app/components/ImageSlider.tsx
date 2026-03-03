@@ -2,8 +2,9 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useAdaptiveUI } from "../hooks/useAdaptiveUI";
 
 const slides = [
   {
@@ -37,6 +38,7 @@ const slides = [
 ];
 
 export function ImageSlider() {
+  const { allowHeavyEffects, isMobileLike } = useAdaptiveUI();
   const sectionRef = useRef<HTMLElement>(null);
   const sliderRef = useRef<Slider>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -49,18 +51,25 @@ export function ImageSlider() {
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1, 0.9]);
   const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
 
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 800,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 5000,
-    fade: true,
-    cssEase: "cubic-bezier(0.87, 0, 0.13, 1)",
-    beforeChange: (_: number, next: number) => setCurrentSlide(next),
-  };
+  const settings = useMemo(
+    () => ({
+      dots: false,
+      infinite: true,
+      speed: isMobileLike ? 520 : 800,
+      slidesToShow: 1,
+      slidesToScroll: 1,
+      swipeToSlide: true,
+      touchThreshold: 10,
+      autoplay: !isMobileLike,
+      autoplaySpeed: 5000,
+      fade: !isMobileLike,
+      lazyLoad: "ondemand" as const,
+      adaptiveHeight: isMobileLike,
+      cssEase: "cubic-bezier(0.87, 0, 0.13, 1)",
+      beforeChange: (_: number, next: number) => setCurrentSlide(next),
+    }),
+    [isMobileLike]
+  );
 
   return (
     <section id="showcase" ref={sectionRef} className="py-20 relative overflow-hidden">
@@ -81,7 +90,7 @@ export function ImageSlider() {
         </motion.div>
 
         <motion.div
-          style={{ scale, opacity }}
+          style={allowHeavyEffects ? { scale, opacity } : undefined}
           className="max-w-5xl mx-auto relative"
         >
           {/* Glass frame around slider */}
@@ -89,10 +98,12 @@ export function ImageSlider() {
             <Slider ref={sliderRef} {...settings}>
               {slides.map((slide) => (
                 <div key={slide.id} className="relative">
-                  <div className="relative h-[400px] sm:h-[500px] md:h-[550px]">
+                  <div className="relative h-[300px] sm:h-[500px] md:h-[550px]">
                     <img
                       src={slide.image}
                       alt={slide.title}
+                      loading={slide.id === 1 ? "eager" : "lazy"}
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

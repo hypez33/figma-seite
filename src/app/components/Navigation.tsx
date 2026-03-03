@@ -17,12 +17,13 @@ export function Navigation() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const lastScrollY = useRef(0);
+  const scrollRafRef = useRef<number | null>(null);
   const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
-    const handleScroll = () => {
+    const runScrollLogic = () => {
       const currentY = window.scrollY;
       setIsScrolled(currentY > 50);
 
@@ -64,16 +65,32 @@ export function Navigation() {
       const delta = currentY - lastScrollY.current;
       if (delta > 6 && currentY > 120) {
         setIsNavVisible(false);
-      } else if (delta < -1) {
+      } else if (delta < 0) {
         setIsNavVisible(true);
       }
 
       lastScrollY.current = currentY;
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (scrollRafRef.current !== null) {
+        return;
+      }
+
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        runScrollLogic();
+      });
+    };
+
+    runScrollLogic();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
   }, [isMobileMenuOpen]);
 
   // Lock body scroll on mobile menu

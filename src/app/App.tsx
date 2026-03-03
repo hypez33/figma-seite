@@ -18,9 +18,11 @@ import { Footer } from "./components/Footer";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ParallaxSection } from "./components/ParallaxSection";
 import { CustomCursor } from "./components/CustomCursor";
+import { useAdaptiveUI } from "./hooks/useAdaptiveUI";
 
 export default function App() {
   const [isBootLoading, setIsBootLoading] = useState(true);
+  const { isMobileLike, prefersReducedMotion } = useAdaptiveUI();
 
   useEffect(() => {
     const bootTimer = window.setTimeout(() => {
@@ -29,6 +31,16 @@ export default function App() {
 
     return () => window.clearTimeout(bootTimer);
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const shouldOptimize = isMobileLike || prefersReducedMotion;
+    root.classList.toggle("mobile-optimized", shouldOptimize);
+
+    return () => {
+      root.classList.remove("mobile-optimized");
+    };
+  }, [isMobileLike, prefersReducedMotion]);
 
   return (
     <>

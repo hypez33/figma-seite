@@ -1,6 +1,7 @@
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { X, ZoomIn, ArrowLeft, ArrowRight } from "lucide-react";
+import { useAdaptiveUI } from "../hooks/useAdaptiveUI";
 
 const galleryImages = [
   {
@@ -54,6 +55,7 @@ const galleryImages = [
 ];
 
 export function Gallery() {
+  const { allowHeavyEffects, isMobileLike } = useAdaptiveUI();
   const [selectedImage, setSelectedImage] =
     useState<(typeof galleryImages)[0] | null>(null);
   const [activeFilter, setActiveFilter] = useState("All");
@@ -89,7 +91,7 @@ export function Gallery() {
       <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a14] via-[#0d0f1a] to-[#0a0a14]" />
 
       <motion.div
-        style={{ y }}
+        style={allowHeavyEffects ? { y } : undefined}
         className="absolute top-0 right-0 w-96 h-96 bg-white/[0.01] rounded-full blur-[100px]"
       />
 
@@ -117,7 +119,7 @@ export function Gallery() {
           {categories.map((cat) => (
             <motion.button
               key={cat}
-              whileHover={{ scale: 1.05 }}
+              whileHover={isMobileLike ? undefined : { scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setActiveFilter(cat)}
               className={`px-4 py-2 rounded-lg text-sm transition-all duration-300 ${
@@ -131,17 +133,20 @@ export function Gallery() {
           ))}
         </motion.div>
 
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <motion.div
+          layout={allowHeavyEffects}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
+        >
           <AnimatePresence mode="popLayout">
             {filtered.map((item, index) => (
               <motion.div
                 key={item.id}
-                layout
+                layout={allowHeavyEffects}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                whileHover={{ y: -5 }}
+                transition={{ duration: allowHeavyEffects ? 0.4 : 0.25, delay: allowHeavyEffects ? index * 0.05 : 0 }}
+                whileHover={isMobileLike ? undefined : { y: -5 }}
                 onClick={() => setSelectedImage(item)}
                 className="relative h-64 sm:h-72 rounded-2xl overflow-hidden cursor-pointer group border border-white/5 hover:border-white/15 transition-all duration-300"
               >
@@ -151,8 +156,8 @@ export function Gallery() {
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 {/* Glass overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="absolute inset-0 backdrop-blur-[2px]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="hidden md:block absolute inset-0 backdrop-blur-[2px]" />
                   <div className="absolute bottom-0 left-0 right-0 p-5">
                     <div className="flex items-end justify-between">
                       <div>
@@ -162,13 +167,19 @@ export function Gallery() {
                         <p className="text-white/90">{item.title}</p>
                         <p className="text-sm text-white/40">{item.description}</p>
                       </div>
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        whileInView={{ scale: 1 }}
-                        className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center"
-                      >
-                        <ZoomIn className="w-5 h-5 text-white/70" />
-                      </motion.div>
+                      {allowHeavyEffects ? (
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          whileInView={{ scale: 1 }}
+                          className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center"
+                        >
+                          <ZoomIn className="w-5 h-5 text-white/70" />
+                        </motion.div>
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center">
+                          <ZoomIn className="w-5 h-5 text-white/70" />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -185,6 +196,7 @@ export function Gallery() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={() => setSelectedImage(null)}
             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4"
           >
             {/* Close */}
@@ -198,22 +210,26 @@ export function Gallery() {
             </motion.button>
 
             {/* Navigation arrows */}
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => navigateLightbox(-1)}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 bg-white/5 backdrop-blur-md p-3 rounded-xl border border-white/10 hover:bg-white/10 hover:text-white/70 transition-all z-10"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => navigateLightbox(1)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 bg-white/5 backdrop-blur-md p-3 rounded-xl border border-white/10 hover:bg-white/10 hover:text-white/70 transition-all z-10"
-            >
-              <ArrowRight className="w-5 h-5" />
-            </motion.button>
+            {filtered.length > 1 && (
+              <>
+                <motion.button
+                  whileHover={isMobileLike ? undefined : { scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => navigateLightbox(-1)}
+                  className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-white/50 bg-white/5 backdrop-blur-md p-3 rounded-xl border border-white/10 hover:bg-white/10 hover:text-white/70 transition-all z-10"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </motion.button>
+                <motion.button
+                  whileHover={isMobileLike ? undefined : { scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => navigateLightbox(1)}
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-white/50 bg-white/5 backdrop-blur-md p-3 rounded-xl border border-white/10 hover:bg-white/10 hover:text-white/70 transition-all z-10"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                </motion.button>
+              </>
+            )}
 
             <motion.div
               key={selectedImage.id}
