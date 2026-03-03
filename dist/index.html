@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Innovate</title>
+    <script>
+      (() => {
+        const STORAGE_KEY = "site-theme";
+        const savedTheme = localStorage.getItem(STORAGE_KEY);
+        const theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+        document.documentElement.classList.remove("light", "dark");
+        document.documentElement.classList.add(theme);
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-C4DRBmn9.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DuM3jq96.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
